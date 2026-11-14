@@ -388,12 +388,12 @@ export const BAB = [
 
 /* === GALERI ===  Tambah foto: lihat AGENTS.md bagian 4. Foto portrait (9:16) paling cocok. */
 export const GALERI = [
-  { full: 'assets/images/gallery/g01.webp', thumb: 'assets/images/gallery/g01_thumb.webp', w: 1000, h: 1792, alt: 'Syaif dan Sasti pertama kali bertemu sebagai terapis anak di ruang terapi sensori' },
-  { full: 'assets/images/gallery/g02.webp', thumb: 'assets/images/gallery/g02_thumb.webp', w: 1000, h: 1792, alt: 'Syaif dan Sasti berjalan bergandengan di pematang sawah' },
-  { full: 'assets/images/gallery/g03.webp', thumb: 'assets/images/gallery/g03_thumb.webp', w: 1000, h: 1792, alt: 'Syaif berlutut melamar Sasti di teras rumah berhias seserahan' },
-  { full: 'assets/images/gallery/g04.webp', thumb: 'assets/images/gallery/g04_thumb.webp', w: 1000, h: 1792, alt: 'Syaif dan Sasti berbusana pengantin Jawa di depan gebyok pelaminan' },
-  { full: 'assets/images/gallery/g05.webp', thumb: 'assets/images/gallery/g05_thumb.webp', w: 1000, h: 1792, alt: 'Syaif dan Sasti melepas lampion bersama di bawah langit malam' },
-  { full: 'assets/images/gallery/g06.webp', thumb: 'assets/images/gallery/g06_thumb.webp', w: 1000, h: 1792, alt: 'Kampung halaman Jawa saat fajar dengan gunung dan sawah terasering' },
+  { full: 'assets/images/gallery/g01.webp', thumb: 'assets/images/gallery/g01_thumb.webp', w: 1024, h: 1536, alt: 'Syaif duduk di bangku bundar dan Sasti berdiri di sampingnya dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g02.webp', thumb: 'assets/images/gallery/g02_thumb.webp', w: 1024, h: 1536, alt: 'Syaif dan Sasti berdiri berdampingan dalam busana adat Jawa dengan latar gebyok' },
+  { full: 'assets/images/gallery/g03.webp', thumb: 'assets/images/gallery/g03_thumb.webp', w: 1024, h: 1535, alt: 'Syaif duduk di kursi kayu dan Sasti berdiri di belakangnya dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g04.webp', thumb: 'assets/images/gallery/g04_thumb.webp', w: 1024, h: 1536, alt: 'Sasti duduk di kursi kayu dan Syaif berdiri di sampingnya dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g05.webp', thumb: 'assets/images/gallery/g05_thumb.webp', w: 1024, h: 1536, alt: 'Sasti menyandarkan kepala di bahu Syaif saat berpose bersama dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g06.webp', thumb: 'assets/images/gallery/g06_thumb.webp', w: 1024, h: 1535, alt: 'Potret Syaif duduk di kursi ukir bersama Sasti yang berdiri di sisinya dalam busana adat Jawa' },
 ];
 
 /* === DATA ACARA & PENYIMPANAN === */
