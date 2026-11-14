@@ -31,12 +31,12 @@ const ASSETS = {
    - w, h  : ukuran asli rasio foto (dipakai agar grid tidak "loncat" saat memuat)
    - alt   : deskripsi singkat foto (wajib, untuk aksesibilitas) */
 const GALLERY = [
-  { full: 'assets/images/gallery/g01.webp', thumb: 'assets/images/gallery/g01_thumb.webp', w: 1024, h: 1536, alt: 'Syaif duduk di bangku bundar dan Sasti berdiri di sampingnya dalam busana adat Jawa' },
-  { full: 'assets/images/gallery/g02.webp', thumb: 'assets/images/gallery/g02_thumb.webp', w: 1024, h: 1536, alt: 'Syaif dan Sasti berdiri berdampingan dalam busana adat Jawa dengan latar gebyok' },
-  { full: 'assets/images/gallery/g03.webp', thumb: 'assets/images/gallery/g03_thumb.webp', w: 1024, h: 1535, alt: 'Syaif duduk di kursi kayu dan Sasti berdiri di belakangnya dalam busana adat Jawa' },
-  { full: 'assets/images/gallery/g04.webp', thumb: 'assets/images/gallery/g04_thumb.webp', w: 1024, h: 1536, alt: 'Sasti duduk di kursi kayu dan Syaif berdiri di sampingnya dalam busana adat Jawa' },
-  { full: 'assets/images/gallery/g05.webp', thumb: 'assets/images/gallery/g05_thumb.webp', w: 1024, h: 1536, alt: 'Sasti menyandarkan kepala di bahu Syaif saat berpose bersama dalam busana adat Jawa' },
-  { full: 'assets/images/gallery/g06.webp', thumb: 'assets/images/gallery/g06_thumb.webp', w: 1024, h: 1535, alt: 'Potret Syaif duduk di kursi ukir bersama Sasti yang berdiri di sisinya dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g01.webp', thumb: 'assets/images/gallery/g01.webp', w: 1260, h: 1677, alt: 'Syaif duduk mengenakan jas hitam dan Sasti merangkulnya dalam gaun putih' },
+  { full: 'assets/images/gallery/g02.webp', thumb: 'assets/images/gallery/g02.webp', w: 1260, h: 1680, alt: 'Syaif dan Sasti berdiri bersama dalam jas hitam dan gaun putih sambil memegang buket bunga' },
+  { full: 'assets/images/gallery/g03.webp', thumb: 'assets/images/gallery/g03.webp', w: 1260, h: 1677, alt: 'Syaif dan Sasti duduk berdampingan di sofa sambil saling menatap dalam busana pengantin' },
+  { full: 'assets/images/gallery/g04.webp', thumb: 'assets/images/gallery/g04.webp', w: 1024, h: 1536, alt: 'Sasti duduk di kursi kayu dan Syaif berdiri di sampingnya dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g05.webp', thumb: 'assets/images/gallery/g05.webp', w: 1024, h: 1536, alt: 'Sasti menyandarkan kepala di bahu Syaif saat berpose bersama dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g06.webp', thumb: 'assets/images/gallery/g06.webp', w: 1024, h: 1535, alt: 'Potret Syaif duduk di kursi ukir bersama Sasti yang berdiri di sisinya dalam busana adat Jawa' },
 ];
 
 /* === DATA ACARA === */
