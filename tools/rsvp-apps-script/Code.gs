@@ -93,6 +93,11 @@ function aman_(t) {
   return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
 
+// Buang tanda petik pengaman dari aman_() bila Sheet menyimpannya apa adanya
+function tanpaPetik_(v) {
+  return String(v).trim().replace(/^'(?=[=+\-@])/, '');
+}
+
 function daftar_() {
   var cache = CacheService.getScriptCache();
   var tersimpan = cache.get('daftar');
@@ -105,7 +110,7 @@ function daftar_() {
     for (var i = 0; i < baris.length; i++) {
       var b = baris[i];
       if (String(b[5]).trim().toLowerCase() === 'tidak') continue;
-      var name = String(b[1]).trim(), message = String(b[4]).trim();
+      var name = tanpaPetik_(b[1]), message = tanpaPetik_(b[4]);
       if (!name || !message) continue;
       var waktu = b[0] instanceof Date ? b[0] : new Date(b[0]);
       hasil.push({
