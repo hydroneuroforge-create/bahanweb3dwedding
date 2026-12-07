@@ -117,7 +117,8 @@ Jika data berubah, ubah **di semua tempat** (versi sinematik `index.html` + `js/
   - `POST {endpoint}` dengan body JSON objek di atas → mengembalikan objek yang tersimpan
   - Header CORS harus mengizinkan domain website.
 - Validasi & batasi panjang input juga **di sisi server** (nama ≤ 50, pesan ≤ 300 karakter). Jangan simpan kredensial/API key di file frontend.
-- Jika memakai Google Apps Script: perhatikan bahwa Apps Script tidak menerima `Content-Type: application/json` tanpa preflight. Sesuaikan objek `toko` di `js/sinema/main.js` dan `wishStore` di `js/main.js` (misalnya kirim `text/plain`), lalu uji.
+- Backend yang dipakai: **Google Apps Script** yang terikat ke Google Sheet milik pemilik ("RSVP Undangan Syaif & Sasti", tab `RSVP` dan `Rekap`). Kodenya di `tools/rsvp-apps-script/Code.gs` (validasi server, batas per menit, cegah kirim ganda, cegah rumus di Sheet, kolom `Tampilkan` = `tidak` untuk menyembunyikan ucapan).
+- Karena Apps Script tidak melayani preflight, `toko` di `js/sinema/main.js` dan `wishStore` di `js/main.js` mengirim POST dengan `Content-Type: text/plain`. Apps Script selalu menjawab HTTP 200, jadi penolakan ditandai field `error` di JSON dan frontend memperlakukannya sebagai gagal.
 
 ---
 

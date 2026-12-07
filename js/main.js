@@ -421,7 +421,9 @@
       if (STORAGE.apiEndpoint) {
         const res = await fetch(STORAGE.apiEndpoint, { headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('Format daftar ucapan tidak valid');
+        return data;
       }
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE.localKey) || '[]');
@@ -432,11 +434,14 @@
     },
     async add(entry) {
       if (STORAGE.apiEndpoint) {
+        // text/plain agar tidak ada preflight CORS (Google Apps Script tidak melayani OPTIONS)
         const res = await fetch(STORAGE.apiEndpoint, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry)
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(entry)
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+        const data = await res.json();
+        if (!data || data.error) throw new Error((data && data.error) || 'Gagal menyimpan');
+        return data;
       }
       const all = await this.list();
       all.push(entry);

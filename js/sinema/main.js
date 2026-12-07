@@ -625,15 +625,20 @@ const toko = {
     if (P.apiEndpoint) {
       const r = await fetch(P.apiEndpoint, { headers: { Accept: 'application/json' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.json();
+      const isi = await r.json();
+      if (!Array.isArray(isi)) throw new Error('Format daftar ucapan tidak valid');
+      return isi;
     }
     try { const raw = JSON.parse(localStorage.getItem(P.localKey) || '[]'); return Array.isArray(raw) ? raw : []; } catch { return []; }
   },
   async tambah(e) {
     if (P.apiEndpoint) {
-      const r = await fetch(P.apiEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) });
+      // text/plain agar tidak ada preflight CORS (Google Apps Script tidak melayani OPTIONS)
+      const r = await fetch(P.apiEndpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(e) });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.json();
+      const isi = await r.json();
+      if (!isi || isi.error) throw new Error((isi && isi.error) || 'Gagal menyimpan');
+      return isi;
     }
     const semua = await this.daftar();
     semua.push(e);
