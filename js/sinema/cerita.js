@@ -26,40 +26,58 @@
 
 export const SUSUNAN = {
   jarakBab: 150,      // jarak antar bab di ruang 3D
-  lebarTransisi: 0.5, // panjang transisi antar bab (satuan gulir, di tiap sisi batas)
+  lebarTransisi: 0.55, // panjang transisi antar bab (satuan gulir, di tiap sisi batas)
   fov: 45,
-  satuanGulir: 0.85   // 1 satuan = 0.85 × tinggi layar
+  satuanGulir: 0.85,  // 1 satuan = 0.85 × tinggi layar
+  kecepatanMaks: 1.8, // laju cerita maksimum (satuan gulir/detik): gulir cepat tidak melompati animasi
+  responGulir: 3.5,   // seberapa cepat cerita menyusul jari (lebih kecil = lebih melayang & halus)
+  klipCepat: 2        // kecepatan video transisi bila tamu terus menggulir saat video diputar
 };
 
 /* === ASET ===
-   Latar: gambar 16:9 atau 9:16 + peta kedalaman (_depth) dari tools/prepare_scene_assets.py */
+   Latar v3: gambar adegan bersambung (tokoh sudah tergambar di dalamnya) + peta kedalaman.
+   Dibuat dengan: python3 tools/prepare_scene_assets.py depth <gambar> assets/scenes/v3/<nama> --width 1440 */
 const S = 'assets/scenes/';
+const V3 = 'assets/scenes/v3/';
+const latar = (nama, dir = V3) => ({ src: dir + nama + '.webp', depth: dir + nama + '_depth.webp' });
 export const LATAR = {
-  gerbang:          { src: S + 'gerbang.webp',          depth: S + 'gerbang_depth.webp' },
-  istanaKabut:      { src: S + 'istana_kabut.webp',     depth: S + 'istana_kabut_depth.webp' },
-  ruangEmas:        { src: S + 'ruang_emas.webp',       depth: S + 'ruang_emas_depth.webp' },
-  pendopoMempelai:  { src: S + 'pendopo_mempelai.webp', depth: S + 'pendopo_mempelai_depth.webp' },
-  pendopoTaman:     { src: S + 'pendopo_taman.webp',    depth: S + 'pendopo_taman_depth.webp' }
+  gerbang:     latar('gerbang', S),           // gerbang keraton (gambar awal)
+  ruangEmas:   latar('ruang_emas', S),        // potret mempelai berbusana navy-krem
+  kampung:     latar('s01_kampung'),
+  desa:        latar('s02_desa'),
+  pintuKlinik: latar('s03_pintu_klinik'),
+  klinik:      latar('s04_klinik'),
+  sawah:       latar('s05_sawah'),
+  lamaran:     latar('s06_lamaran'),
+  alun:        latar('s07_alun'),
+  pelaminan:   latar('s08_pelaminan'),
+  lorong:      latar('s09_lorong'),
+  teratai:     latar('s10_teratai'),
+  malam:       latar('s11_malam')
 };
 
 export const POTONGAN = {
-  gerbangKiri:   'assets/images/gate_left.webp',
-  gerbangKanan:  'assets/images/gate_right.webp',
-  mempelaiMerah: S + 'c_mempelai_merah.webp',
-  mempelaiNavy:  S + 'c_mempelai_navy.webp'
+  gerbangKiri:  'assets/images/gate_left.webp',
+  gerbangKanan: 'assets/images/gate_right.webp',
+  kuntul:       S + 'l10_kuntul.webp',
+  gong:         S + 'l6_gong.webp',
+  lampion:      S + 'l5_lampion.webp'   // juga dipakai sebagai partikel lampion terbang
 };
 
 export const SUARA = {
+  // === GANTI LAGU DI SINI === (lihat AGENTS.md bagian 5)
   musik: [
-    { src: 'assets/audio/gamelan-kraton.mp3', type: 'audio/mpeg' },
-    { src: 'assets/audio/gamelan-kraton.ogg', type: 'audio/ogg' }
+    { src: 'assets/audio/lagu-utama.mp3', type: 'audio/mpeg' }
   ],
+  volumeMusik: 0.7,
   gong: 'assets/audio/sfx/gong.mp3',
+  volumeGong: 0.45,
   suasana: {
     burung: 'assets/audio/sfx/amb-burung.mp3',
     air: 'assets/audio/sfx/amb-air.mp3',
     jangkrik: 'assets/audio/sfx/amb-jangkrik.mp3'
-  }
+  },
+  volumeSuasana: 0.22   // suara alam dibuat tipis agar lagu tetap utama
 };
 
 /* === SUASANA WAKTU ===
@@ -82,6 +100,30 @@ export const WAKTU = {
     matahari: [0.25, 0.32, -1], warnaMatahari: '#FFF4DD', besarMatahari: 0.6,
     kabut: '#F6E2C8', kepadatanKabut: 0.0035, awan: 0.9, warnaAwan: '#FFF9F0',
     bintang: 0, bloom: 0.5, eksposur: 1.02
+  },
+  fajarKampung: {
+    langitAtas: '#CDA9B4', cakrawala: '#FFE0C2', bawah: '#E8C7AE',
+    matahari: [-0.3, 0.12, -1], warnaMatahari: '#FFE2B8', besarMatahari: 0.4,
+    kabut: '#F6DDCB', kepadatanKabut: 0.005, awan: 0.5, warnaAwan: '#FFF1E2',
+    bintang: 0, bloom: 0.45, eksposur: 1.0
+  },
+  ruangTerang: {
+    langitAtas: '#E9D7BC', cakrawala: '#FFF2DC', bawah: '#E2C8A2',
+    matahari: [0, 0.3, -1], warnaMatahari: '#FFF2D8', besarMatahari: 0.0,
+    kabut: '#F5E6CF', kepadatanKabut: 0.0035, awan: 0.0, warnaAwan: '#FFFFFF',
+    bintang: 0, bloom: 0.38, eksposur: 1.0
+  },
+  siangCerah: {
+    langitAtas: '#78B2E6', cakrawala: '#EAF4FA', bawah: '#E8DCC6',
+    matahari: [0.3, 0.4, -1], warnaMatahari: '#FFF8E8', besarMatahari: 0.5,
+    kabut: '#E9EEF0', kepadatanKabut: 0.003, awan: 0.8, warnaAwan: '#FFFFFF',
+    bintang: 0, bloom: 0.4, eksposur: 1.0
+  },
+  lorongSenja: {
+    langitAtas: '#4A2618', cakrawala: '#D9935C', bawah: '#3A1C10',
+    matahari: [0, 0.2, -1], warnaMatahari: '#FFC88A', besarMatahari: 0.0,
+    kabut: '#B8703F', kepadatanKabut: 0.004, awan: 0.0, warnaAwan: '#FFE0B8',
+    bintang: 0, bloom: 0.7, eksposur: 1.0
   },
   emasDalam: {
     langitAtas: '#7A4A2E', cakrawala: '#F0CF9C', bawah: '#6B3A26',
@@ -115,24 +157,30 @@ export const WAKTU = {
   }
 };
 
-/* Pewarnaan ulang gambar latar (untuk memakai gambar yang sama di waktu berbeda) */
+/* Pewarnaan ulang gambar latar */
 const NORMAL = { tint: [1, 1, 1], lift: [0, 0, 0], saturasi: 1 };
-const SENJA = { tint: [0.66, 0.56, 0.82], lift: [0.05, 0.0, 0.05], saturasi: 0.85 };
-const MALAM = { tint: [0.3, 0.35, 0.66], lift: [0.0, 0.01, 0.045], saturasi: 0.7 };
+
+/* Pola latar portrait v3 (gambar 9:16, tinggi 60 satuan dunia) */
+const P9 = (gambar, extra = {}) => ({ gambar, z: -40, tinggi: 60, kedalaman: 10, warna: NORMAL, ...extra });
 
 /* === DAFTAR BAB ===
-   efek  : tingkat 0..1 tiap efek (kelopak, kilau, kunang, lampion, burung, kembangApi)
-   suara : volume suasana 0..1 (burung, air, jangkrik)
-   transisi: cara berpindah ke bab berikutnya
-     jenis 'kabut'  = awan lembut menutup layar
-     jenis 'cahaya' = kilatan cahaya keemasan
-     jenis 'malam'  = gelap perlahan */
+   kamera: { t, uv:[u,v], jarak, geser, kabur }  -> melihat titik (u,v) gambar latar dari jarak tertentu
+           (jarak 52–56 = seluruh gambar tampak; makin kecil makin dekat)
+           { t, pos, lihat } -> koordinat langsung.  { t, fokus: N, isi, naik } -> menyorot lapisan ke-N.
+   transisi: { jenis: 'tembus', ke: [u, v] } -> kamera menembus titik (u,v) lalu adegan berikutnya mekar dari sana.
+             Jenis lain: 'tirai' | 'kabut' | 'cahaya' | 'malam' (jangan dipakai kecuali diminta).
+   klip: { src, panjang } -> video transisi (Google Flow) yang DIPUTAR sendiri dengan kecepatan normal saat
+             cerita melewati akhir bab ini ke arah maju (tidak di-scrub mengikuti jari).
+             "panjang" = ruang gulir antara dua bab (satuan gulir), dipakai untuk peralihan 3D saat gulir
+             mundur / video belum siap. 1.2 sudah pas untuk semua klip.
+   latar.samakan: false -> kecerahan gambar tidak disamakan (mis. malam).
+   efek : kelopak, kilau, kunang, lampion, burung, kembangApi (0..1)
+   suara: burung, air, jangkrik (0..1) */
 export const BAB = [
   {
     id: 'gerbang', judul: 'Gerbang Keraton', durasi: 2.4, waktu: 'fajarEmas',
     latar: { gambar: 'gerbang', z: -40, tinggi: 46, kedalaman: 11, warna: NORMAL },
     lapisan: [
-      // Dua sisi gapura di depan kamera: tertutup di sampul, terbuka saat undangan dibuka
       { potongan: 'gerbangKiri', pos: [0.05, -5.9, 2], tinggi: 7.6, jangkar: 'kanan',
         gerak: [{ t: [0.06, 0.46], ke: { x: -6.5, ry: 0.9, z: 2.5 } }] },
       { potongan: 'gerbangKanan', pos: [-0.05, -5.9, 2], tinggi: 7.6, jangkar: 'kiri',
@@ -141,143 +189,211 @@ export const BAB = [
       { jenis: 'kabut', pos: [0, -12, -22], ukuran: [70, 14], kekuatan: 0.55 }
     ],
     kamera: [
+      // kamera tetap lebar: dorongan menembus gapura dilakukan oleh video klip T01
       { t: 0.0, pos: [0, -1.2, 12], lihat: [0, -1.2, -40] },
-      { t: 0.38, pos: [0, -1.6, 6], lihat: [0, -2.5, -40] },
-      { t: 0.82, pos: [0, -5.5, -12], lihat: [0, -9, -40] }
+      { t: 0.45, pos: [0, -1.4, 9], lihat: [0, -1.6, -40] },
+      { t: 1.0, pos: [0, -1.2, 12], lihat: [0, -1.2, -40] }
     ],
     efek: { kelopak: 0.9, kilau: 0.6, burung: 0.4 },
     suara: { burung: 0.8, air: 0.2 },
-    transisi: { jenis: 'cahaya', warna: '#FFE6B4' }
+    transisi: { jenis: 'tembus', ke: [0.5, 0.66] }, // menembus celah gapura
+    klip: { src: 'assets/video/transisi/t01.mp4', panjang: 1.2 } // video Flow: gapura -> lembah kampung
   },
   {
-    id: 'nama', judul: 'Undangan', durasi: 3.2, waktu: 'pagi',
-    latar: { gambar: 'istanaKabut', z: -40, tinggi: 46, kedalaman: 12, warna: NORMAL },
+    id: 'kampung', judul: 'Kampung Halaman', durasi: 3, waktu: 'fajarKampung',
+    latar: P9('kampung', { kedalaman: 12 }),
     lapisan: [
-      { jenis: 'kabut', pos: [-10, -9, -18], ukuran: [60, 12], kekuatan: 0.7, gerakAngin: 0.6 },
-      { jenis: 'kabut', pos: [12, -12, -8], ukuran: [50, 10], kekuatan: 0.6, gerakAngin: -0.5 }
+      { potongan: 'kuntul', pos: [-18, 6, -26], tinggi: 5, gerak: [{ t: [0.0, 1.0], ke: { x: 16, y: 10 } }] },
+      { jenis: 'kabut', pos: [6, -4, -22], ukuran: [40, 10], kekuatan: 0.5, gerakAngin: 0.5 },
+      { jenis: 'sinar', pos: [-8, 14, -30], ukuran: [22, 40], kekuatan: 0.4, rz: 0.35 }
     ],
     kamera: [
-      { t: 0.12, uv: [0.32, 0.38], jarak: 50 },
-      { t: 0.48, uv: [0.42, 0.42], jarak: 44, geser: [-1, 0.5] },
-      { t: 0.86, uv: [0.66, 0.5], jarak: 34, geser: [1.5, 0] }
+      // awal & akhir = gambar utuh, sama dengan frame akhir klip T01 dan frame awal klip T02
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 },
+      { t: 0.5, uv: [0.5, 0.44], jarak: 60 },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 }
     ],
-    efek: { kelopak: 0.6, burung: 0.8, kilau: 0.3 },
-    suara: { burung: 1, air: 0.35 },
-    transisi: { jenis: 'kabut', warna: '#FFF6EC' }
+    efek: { kelopak: 0.5, burung: 0.9, kilau: 0.35 },
+    suara: { burung: 1, air: 0.4 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.62] }, // menembus jalan setapak menuju desa
+    klip: { src: 'assets/video/transisi/t02.mp4', panjang: 1.2 } // video Flow: turun bukit -> daun pisang -> lorong desa
   },
   {
-    // === GANTI SETELAH GAMBAR V2 ADA ===
-    // Saat ini bab kisah memakai langit berawan. Dengan gambar B3_klinik_terapi & B4_lamaran,
-    // bab ini akan dipecah menjadi adegan klinik dan adegan lamaran (lihat AGENTS.md).
-    id: 'kisah', judul: 'Kisah Kami', durasi: 4, waktu: 'siangHangat',
+    id: 'desa', judul: 'Jalan Desa', durasi: 3, waktu: 'pagi',
+    latar: P9('desa'),
     lapisan: [
-      { jenis: 'kabut', pos: [-9, -6, -6], ukuran: [26, 12], kekuatan: 0.9, gerakAngin: 0.4 },
-      { jenis: 'kabut', pos: [10, -3, -20], ukuran: [26, 12], kekuatan: 0.85, gerakAngin: -0.3 },
-      { jenis: 'kabut', pos: [-8, 1, -34], ukuran: [28, 13], kekuatan: 0.85, gerakAngin: 0.3 },
-      { jenis: 'kabut', pos: [9, 5, -48], ukuran: [28, 13], kekuatan: 0.85, gerakAngin: -0.4 },
-      { jenis: 'kabut', pos: [0, -4, -62], ukuran: [40, 16], kekuatan: 0.9, gerakAngin: 0.2 },
-      { jenis: 'kabut', pos: [-6, 9, -76], ukuran: [30, 12], kekuatan: 0.8, gerakAngin: 0.3 },
-      { jenis: 'sinar', pos: [6, 14, -70], ukuran: [30, 46], kekuatan: 0.5, rz: -0.35 },
-      { potongan: 'mempelaiNavy', pos: [0, 2.5, -92], tinggi: 9,
-        gerak: [{ t: [0.72, 0.9], dari: { y: -4, o: 0 }, ke: { y: 0, o: 1 } }] }
+      { jenis: 'sinar', pos: [0, 6, -32], ukuran: [16, 36], kekuatan: 0.55, rz: 0 }
     ],
     kamera: [
-      { t: 0.1, pos: [0, -2, 18], lihat: [0, 0, -40] },
-      { t: 0.35, pos: [2, 0, -6], lihat: [-1, 2, -60] },
-      { t: 0.6, pos: [-2, 3, -30], lihat: [1, 5, -90] },
-      { t: 0.9, pos: [0, 6.5, -76], lihat: [0, 7, -110] }
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T02
+      { t: 0.5, uv: [0.5, 0.55], jarak: 52 },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 } // = frame awal klip T03
     ],
-    efek: { kelopak: 0.8, burung: 1, kilau: 0.4 },
-    suara: { burung: 0.7, air: 0 },
-    transisi: { jenis: 'kabut', warna: '#FFEBD2' }
+    efek: { kelopak: 0.8, kilau: 0.5 },
+    suara: { burung: 0.9, air: 0.2 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.53] }, // menembus cahaya di ujung lorong desa
+    klip: { src: 'assets/video/transisi/t03.mp4', panjang: 1.2 } // video Flow: lorong desa -> cahaya -> rumah joglo klinik
+  },
+  {
+    id: 'pintuKlinik', judul: 'Kisah Kami', durasi: 2, waktu: 'pagi',
+    latar: P9('pintuKlinik'),
+    lapisan: [],
+    kamera: [
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T03
+      { t: 0.5, uv: [0.5, 0.48], jarak: 50 },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 } // = frame awal klip T04
+    ],
+    efek: { kelopak: 0.5, kilau: 0.4 },
+    suara: { burung: 0.7 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.5] }, // masuk lewat pintu klinik yang terbuka
+    klip: { src: 'assets/video/transisi/t04.mp4', panjang: 1.2 } // video Flow: naik tangga -> daun pintu ukir -> ruang klinik
+  },
+  {
+    id: 'klinik', judul: 'Awal Bertemu', durasi: 3, waktu: 'ruangTerang',
+    latar: P9('klinik'),
+    lapisan: [
+      { jenis: 'sinar', pos: [0, 10, -30], ukuran: [18, 40], kekuatan: 0.4, rz: 0.15 }
+    ],
+    kamera: [
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T04
+      { t: 0.5, uv: [0.56, 0.5], jarak: 50, geser: [-0.8, 0] },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 } // = frame awal klip T05
+    ],
+    efek: { kilau: 0.6, kelopak: 0.25 },
+    suara: { burung: 0.3 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.3] }, // menembus jendela terang di belakang mereka
+    klip: { src: 'assets/video/transisi/t05.mp4', panjang: 1.2 } // video Flow: bergandengan keluar jendela -> pematang sawah
+  },
+  {
+    id: 'sawah', judul: 'Saling Menguatkan', durasi: 3, waktu: 'siangHangat',
+    latar: P9('sawah', { kedalaman: 12 }),
+    lapisan: [],
+    kamera: [
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T05
+      { t: 0.5, uv: [0.54, 0.55], jarak: 50 },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 } // = frame awal klip T06
+    ],
+    efek: { kelopak: 0.5, burung: 1, kilau: 0.3 },
+    suara: { burung: 1, air: 0.7 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.38] }, // menembus rumah joglo di ujung pematang
+    klip: { src: 'assets/video/transisi/t06.mp4', panjang: 1.2 } // video Flow: berjalan di pematang -> kilau senja -> lamaran
+  },
+  {
+    id: 'lamaran', judul: 'Lamaran', durasi: 3, waktu: 'emasSore',
+    latar: P9('lamaran'),
+    lapisan: [],
+    kamera: [
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T06
+      { t: 0.5, uv: [0.46, 0.6], jarak: 48, geser: [-0.6, 0] },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 } // = frame awal klip T07
+    ],
+    efek: { kelopak: 1, kilau: 0.8 },
+    suara: { burung: 0.4 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.42] }, // menembus pintu rumah berhias janur
+    klip: { src: 'assets/video/transisi/t07.mp4', panjang: 1.2 } // video Flow: naik melewati atap joglo -> alun-alun
+  },
+  {
+    id: 'alun', judul: 'Menuju Halal', durasi: 2.4, waktu: 'siangCerah',
+    latar: P9('alun'),
+    lapisan: [
+      { potongan: 'kuntul', pos: [14, 10, -28], tinggi: 5, cermin: true, gerak: [{ t: [0.0, 1.0], ke: { x: -14, y: 13 } }] }
+    ],
+    kamera: [
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T07
+      { t: 0.5, uv: [0.5, 0.5], jarak: 50 },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 } // = frame awal klip T08
+    ],
+    efek: { burung: 1, kelopak: 0.5, kilau: 0.5 },
+    suara: { burung: 0.8 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.66] }, // menembus gerbang keraton di antara beringin
+    klip: { src: 'assets/video/transisi/t08.mp4', panjang: 1.2 } // video Flow: alun-alun -> gerbang -> close-up mempelai
   },
   {
     id: 'mempelai', judul: 'Mempelai', durasi: 3.2, waktu: 'emasDalam',
     latar: { gambar: 'ruangEmas', z: -40, tinggi: 46, kedalaman: 12, warna: NORMAL },
     lapisan: [],
     kamera: [
-      { t: 0.1, uv: [0.5, 0.42], jarak: 52 },
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T08
       { t: 0.38, uv: [0.405, 0.4], jarak: 40, geser: [1.2, 0] },
       { t: 0.72, uv: [0.6, 0.42], jarak: 40, geser: [-1.2, 0] },
-      { t: 0.9, uv: [0.52, 0.45], jarak: 46 }
+      { t: 0.9, uv: [0.52, 0.48], jarak: 44 }
     ],
-    efek: { kilau: 0.9, kelopak: 0.3 },
+    efek: { kilau: 0.9, kelopak: 0.4 },
     suara: { burung: 0.2 },
-    transisi: { jenis: 'cahaya', warna: '#FFE2A6' }
+    transisi: { jenis: 'tembus', ke: [0.53, 0.72] } // menembus genggaman tangan mereka
   },
   {
-    id: 'acara', judul: 'Hari Bahagia', durasi: 3.6, waktu: 'emasSore',
-    latar: { gambar: 'pendopoMempelai', z: -40, tinggi: 46, kedalaman: 12, warna: NORMAL },
+    id: 'acara', judul: 'Hari Bahagia', durasi: 3.8, waktu: 'emasDalam',
+    latar: P9('pelaminan'),
     lapisan: [
-      { jenis: 'sinar', pos: [8, 8, -26], ukuran: [20, 40], kekuatan: 0.45, rz: -0.4 }
+      { jenis: 'sinar', pos: [6, 14, -28], ukuran: [20, 44], kekuatan: 0.35, rz: -0.35 }
     ],
     kamera: [
-      { t: 0.08, uv: [0.5, 0.45], jarak: 54 },
-      { t: 0.3, uv: [0.44, 0.42], jarak: 46, geser: [-2, 0] },
-      { t: 0.55, uv: [0.57, 0.46], jarak: 44, geser: [2, 0] },
-      { t: 0.75, uv: [0.5, 0.6], jarak: 46 },
-      { t: 0.92, uv: [0.5, 0.2], jarak: 48 }
+      { t: 0.05, uv: [0.5, 0.42], jarak: 56 },
+      { t: 0.3, uv: [0.5, 0.5], jarak: 48, geser: [-1, 0] },
+      { t: 0.55, uv: [0.5, 0.52], jarak: 46, geser: [1, 0] },
+      { t: 0.75, uv: [0.5, 0.52], jarak: 48 },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 } // = frame awal klip T10
     ],
-    efek: { kelopak: 0.7, kilau: 0.7 },
-    suara: { burung: 0.5, air: 0.2 },
-    transisi: { jenis: 'kabut', warna: '#FFD6B4' }
+    efek: { kelopak: 0.8, kilau: 0.9 },
+    suara: { burung: 0.15 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.3] }, // menembus pintu di balik pelaminan
+    klip: { src: 'assets/video/transisi/t10.mp4', panjang: 1.2 } // video Flow: pelaminan -> lewat di samping mempelai -> lorong
   },
   {
-    id: 'galeri', judul: 'Galeri', durasi: 3, waktu: 'senja',
-    lapisan: [
-      { jenis: 'kabut', pos: [0, -7, -20], ukuran: [70, 14], kekuatan: 0.7, gerakAngin: 0.3 },
-      { jenis: 'kabut', pos: [0, -8, -55], ukuran: [70, 14], kekuatan: 0.7, gerakAngin: -0.3 }
-    ],
-    // Bingkai foto dibuat otomatis dari daftar GALERI (lihat di bawah)
-    bingkaiGaleri: { mulaiZ: -6, jarak: 12, lebar: 2.2 },
+    id: 'galeri', judul: 'Galeri', durasi: 3.4, waktu: 'lorongSenja',
+    latar: { gambar: 'lorong', z: -100, tinggi: 120, kedalaman: 18, warna: NORMAL },
+    lapisan: [],
+    bingkaiGaleri: { mulaiZ: -6, jarak: 11, lebar: 1.6, air: false },
     kamera: [
+      // (diganti otomatis oleh bangunGaleri di dunia.js: kamera berhenti di depan tiap foto)
       { t: 0.08, pos: [0, 0.3, 10], lihat: [0, 0.2, -30] },
       { t: 0.92, pos: [0, 0.3, -58], lihat: [0, 0.2, -100] }
     ],
-    efek: { kelopak: 0.5, lampion: 0.35, kilau: 0.5 },
-    suara: { burung: 0.15, air: 0.3 },
-    transisi: { jenis: 'kabut', warna: '#E4A49C' }
+    efek: { kelopak: 0.4, lampion: 0.2, kilau: 0.7 },
+    suara: { air: 0.1 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.52] }, // menembus ujung lorong yang terbuka ke senja
+    klip: { src: 'assets/video/transisi/t11.mp4', panjang: 1.2 } // video Flow: ujung lorong -> kolam teratai senja
   },
   {
     id: 'senja', judul: 'Doa & Tanda Kasih', durasi: 3.6, waktu: 'senjaUngu',
-    latar: { gambar: 'pendopoTaman', z: -40, tinggi: 46, kedalaman: 11, warna: SENJA },
-    lapisan: [
-      { jenis: 'kabut', pos: [0, -12, -16], ukuran: [60, 10], kekuatan: 0.4, gerakAngin: 0.3 }
-    ],
+    latar: P9('teratai'),
+    lapisan: [],
     kamera: [
-      { t: 0.1, uv: [0.5, 0.5], jarak: 52 },
-      { t: 0.5, uv: [0.45, 0.55], jarak: 42, geser: [-2, 0] },
-      { t: 0.9, uv: [0.58, 0.6], jarak: 34, geser: [2, -0.5] }
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T11
+      { t: 0.5, uv: [0.5, 0.5], jarak: 50 },
+      { t: 1.0, uv: [0.5, 0.5], jarak: 70 } // = frame awal klip T12
     ],
-    efek: { kunang: 1, kilau: 0.3, lampion: 0.15 },
-    suara: { jangkrik: 0.7, air: 0.6 },
-    transisi: { jenis: 'malam', warna: '#141936' }
+    efek: { kunang: 1, kilau: 0.4, lampion: 0.12, kelopak: 0.3 },
+    suara: { jangkrik: 0.6, air: 0.7 },
+    transisi: { jenis: 'tembus', ke: [0.5, 0.47] }, // menembus cahaya pintu paviliun
+    klip: { src: 'assets/video/transisi/t12.mp4', panjang: 1.2 } // video Flow: senja -> malam lampion, mempelai muncul dari balik lampion
   },
   {
-    id: 'penutup', judul: 'Terima Kasih', durasi: 3.4, waktu: 'malam',
-    latar: { gambar: 'gerbang', z: -40, tinggi: 46, kedalaman: 11, warna: MALAM },
-    lapisan: [
-      { potongan: 'mempelaiMerah', pos: [0, -6.4, 2], tinggi: 6.2, cahaya: 0.6,
-        gerak: [{ t: [0.12, 0.4], dari: { o: 0, y: -7.2 }, ke: { o: 1, y: -6.4 } }] }
-    ],
+    // Penutup: mempelai melepas lampion, lalu kamera mengikuti lampion naik ke langit berbintang
+    id: 'penutup', judul: 'Terima Kasih', durasi: 4.2, waktu: 'malam',
+    latar: P9('malam', { samakan: false }),
+    lapisan: [],
     kamera: [
-      { t: 0.12, pos: [0, 5, 14], lihat: [0, 8, -40] },
-      { t: 0.5, pos: [0, -0.6, 12], lihat: [0, 1.2, -40] },
-      { t: 1.0, pos: [0, 0.6, 11.5], lihat: [0, 6, -40] }
+      { t: 0.0, uv: [0.5, 0.5], jarak: 70 }, // = frame akhir klip T12
+      { t: 0.32, uv: [0.45, 0.42], jarak: 46 },
+      { t: 0.62, uv: [0.5, 0.08], jarak: 50 },
+      { t: 1.0, uv: [0.5, -0.18], jarak: 54 }
     ],
-    efek: { lampion: 1, kembangApi: 1, kunang: 0.5, kilau: 0.4 },
-    suara: { jangkrik: 1 },
+    efek: { lampion: 1, kembangApi: 1, kunang: 0.5, kilau: 0.5 },
+    suara: { jangkrik: 0.8 },
     transisi: null
   }
 ];
 
-/* === GALERI ===  Tambah foto: lihat AGENTS.md bagian 4. */
+/* === GALERI ===  Tambah foto: lihat AGENTS.md bagian 4. Foto portrait (9:16) paling cocok. */
 export const GALERI = [
-  { full: 'assets/images/gallery/g01.webp', thumb: 'assets/images/gallery/g01_thumb.webp', w: 1600, h: 893, alt: 'Syaif dan Sasti berbusana pengantin Jawa hitam dan merah di pendopo keraton' },
-  { full: 'assets/images/gallery/g02.webp', thumb: 'assets/images/gallery/g02_thumb.webp', w: 1600, h: 893, alt: 'Syaif dan Sasti bergandengan tangan berbusana beludru biru dan kebaya krem' },
-  { full: 'assets/images/gallery/g03.webp', thumb: 'assets/images/gallery/g03_thumb.webp', w: 1600, h: 893, alt: 'Pendopo joglo dengan lampion menyala di taman keraton saat senja' },
-  { full: 'assets/images/gallery/g04.webp', thumb: 'assets/images/gallery/g04_thumb.webp', w: 1600, h: 893, alt: 'Kompleks istana Jawa berselimut kabut pagi' },
-  { full: 'assets/images/gallery/g05.webp', thumb: 'assets/images/gallery/g05_thumb.webp', w: 1600, h: 893, alt: 'Gapura bentar keraton dengan patung penjaga saat matahari terbenam' }
+  { full: 'assets/images/gallery/g01.webp', thumb: 'assets/images/gallery/g01.webp', w: 1260, h: 1677, alt: 'Syaif duduk mengenakan jas hitam dan Sasti merangkulnya dalam gaun putih' },
+  { full: 'assets/images/gallery/g02.webp', thumb: 'assets/images/gallery/g02.webp', w: 1260, h: 1680, alt: 'Syaif dan Sasti berdiri bersama dalam jas hitam dan gaun putih sambil memegang buket bunga' },
+  { full: 'assets/images/gallery/g03.webp', thumb: 'assets/images/gallery/g03.webp', w: 1260, h: 1677, alt: 'Syaif dan Sasti duduk berdampingan di sofa sambil saling menatap dalam busana pengantin' },
+  { full: 'assets/images/gallery/g04.webp', thumb: 'assets/images/gallery/g04.webp', w: 1024, h: 1536, alt: 'Sasti duduk di kursi kayu dan Syaif berdiri di sampingnya dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g05.webp', thumb: 'assets/images/gallery/g05.webp', w: 1024, h: 1536, alt: 'Sasti menyandarkan kepala di bahu Syaif saat berpose bersama dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g06.webp', thumb: 'assets/images/gallery/g06.webp', w: 1024, h: 1535, alt: 'Potret Syaif duduk di kursi ukir bersama Sasti yang berdiri di sisinya dalam busana adat Jawa' },
 ];
 
 /* === DATA ACARA & PENYIMPANAN === */

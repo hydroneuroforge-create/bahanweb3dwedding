@@ -125,6 +125,8 @@ const naskah = {
       this.bab.set(sec.dataset.bab, { sec, daftar });
     });
     this.judul = $('#judul-bab');
+    this.tirai = $('#tirai');
+    this.nilaiTirai = -1;
     this.isiKemajuan = $('#kemajuan-isi');
     this.babAktif = null;
     dunia.padaFrame((s, P) => this.perbarui(s, P, dunia));
@@ -154,6 +156,14 @@ const naskah = {
         d.n.classList.toggle('is-aktif', k > 0.6);
       });
     });
+
+    // Tirai batik: menutup menjelang akhir bab dan membuka di awal bab berikutnya
+    const kt = P.jenis && P.jenis.jenis === 'tirai' ? Math.round(P.tirai * 1000) / 1000 : 0;
+    if (kt !== this.nilaiTirai) {
+      this.nilaiTirai = kt;
+      this.tirai.style.setProperty('--t', kt);
+      this.tirai.classList.toggle('is-tampil', kt > 0.002);
+    }
 
     if (this.babAktif !== id) {
       this.babAktif = id;
@@ -205,7 +215,7 @@ const suara = {
     // Gong dibunyikan sekali saat gunungan terbuka
     muat(SUARA.gong).then((buf) => {
       const src = this.ctx.createBufferSource(); src.buffer = buf;
-      const g = this.ctx.createGain(); g.gain.value = 0.85;
+      const g = this.ctx.createGain(); g.gain.value = SUARA.volumeGong ?? 0.6;
       src.connect(g).connect(this.utama); src.start();
     }).catch(() => {});
     // Suasana alam: diulang tanpa jeda, volume mengikuti bab
@@ -236,7 +246,7 @@ const suara = {
     const t0 = performance.now();
     const langkah = (now) => {
       const k = clamp((now - t0) / 3000);
-      this.musik.volume = this.nyala ? 0.55 * k : 0;
+      this.musik.volume = this.nyala ? (SUARA.volumeMusik ?? 0.6) * k : 0;
       if (k < 1) requestAnimationFrame(langkah);
     };
     requestAnimationFrame(langkah);
@@ -249,7 +259,7 @@ const suara = {
     Object.entries(this.lapisan).forEach(([nama, l]) => {
       const a = (P.b.suara || {})[nama] || 0;
       const b = P.lain ? ((P.lain.suara || {})[nama] || 0) : a;
-      const target = (a + (b - a) * P.campur) * 0.42;
+      const target = (a + (b - a) * P.campur) * (SUARA.volumeSuasana ?? 0.3);
       l.v += (target - l.v) * (1 - Math.exp(-2 * dt));
       l.g.gain.value = l.v;
     });
@@ -260,9 +270,203 @@ const suara = {
     this.tombol.setAttribute('aria-pressed', String(v));
     this.tombol.setAttribute('aria-label', v ? 'Matikan suara' : 'Nyalakan suara');
     if (this.utama) this.utama.gain.value = v ? 1 : 0;
-    if (v) { this.musik.volume = 0.55; this.musik.play().catch(() => {}); } else this.musik.pause();
+    if (v) { this.musik.volume = SUARA.volumeMusik ?? 0.6; this.musik.play().catch(() => {}); } else this.musik.pause();
   },
   alih() { this.setNyala(!this.nyala); }
+};
+
+/* ===================== 5b. KLIP TRANSISI (video Google Flow) =====================
+   Saat cerita melewati akhir bab yang punya "klip" (lihat cerita.js), video transisi DIPUTAR sendiri
+   dengan kecepatan normal seperti potongan film, lalu cerita berlanjut di bab berikutnya.
+   - Video tidak di-seek / diubah kecepatannya tiap frame: Safari iPhone patah-patah bila begitu.
+   - Tamu terus menggulir ke bawah saat video diputar -> video dipercepat sekali (SUSUNAN.klipCepat).
+   - Tamu menggulir ke atas -> video berhenti, cerita kembali ke akhir bab sebelumnya.
+   - Gulir mundur melewati ruang klip, video belum siap, atau HP menolak memutar video:
+     dunia.js menampilkan peralihan lembut (campuran dua adegan 3D) sebagai gantinya.
+   Video diunduh sekali sebagai blob; hanya klip di sekitar posisi tamu yang dipasang ke <video>. */
+const klip = {
+  daftar: [],
+  main: null, // klip yang sedang diputar: { d, posisi, tMulai, tampil, cepat }
+  pasang(dunia) {
+    const wadah = $('#klip-transisi');
+    dunia.bab.forEach((b) => {
+      if (!b.klip) return;
+      const v = el('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('loadeddata', () => { b._klipSiap = true; });
+      v.addEventListener('loadedmetadata', () => { b.klip.detik = v.duration; });
+      v.addEventListener('error', () => { if (v.getAttribute('src')) b._klipSiap = false; });
+      wadah.append(v);
+      this.daftar.push({ b, v, blob: null, url: null, memuat: false, gagal: false, macet: 0, keluar: null, opasitas: -1 });
+    });
+    this.dunia = dunia;
+    dunia.penggerak = (g0, g) => this.kendalikan(g0, g);
+    dunia.padaFrame((s, P) => this.perbarui(P));
+  },
+
+  // Unduh sekali sebagai blob (selalu bisa diputar dari awal, apa pun servernya)
+  async unduh(d) {
+    if (d.blob || d.memuat || d.gagal) return;
+    d.memuat = true;
+    try {
+      const r = await fetch(d.b.klip.src);
+      if (!r.ok) throw new Error(r.status);
+      d.blob = await r.blob();
+    } catch (err) {
+      d.gagal = true;
+      console.warn('[Undangan] Klip transisi gagal dimuat:', d.b.klip.src, err);
+    }
+    d.memuat = false;
+  },
+  pasangSumber(d) {
+    if (!d.blob || d.url) return;
+    d.url = URL.createObjectURL(d.blob);
+    d.v.src = d.url;
+    d.v.load();
+    this.pancing(d);
+  },
+  // iOS baru menyiapkan frame video setelah play(): putar sekejap (tersembunyi) lalu kembali ke awal
+  pancing(d) {
+    if (!this.terbuka || this.putarDiblokir || !d.url) return;
+    d.v.play().then(() => {
+      if (this.main && this.main.d === d) return;
+      d.v.pause();
+      if (d.v.currentTime > 0) d.v.currentTime = 0;
+    }).catch((e) => this.cekDiblokir(e));
+  },
+  lepasSumber(d) {
+    if (!d.url || (this.main && this.main.d === d) || d.keluar) return;
+    d.v.pause();
+    d.v.removeAttribute('src');
+    d.v.load();
+    URL.revokeObjectURL(d.url);
+    d.url = null;
+    d.b._klipSiap = false;
+  },
+  // HP menolak memutar video tanpa sentuhan (mis. iPhone dalam Mode Daya Rendah): pakai peralihan 3D saja
+  cekDiblokir(e) {
+    if (!e || e.name !== 'NotAllowedError') return;
+    this.putarDiblokir = true;
+    if (this.main) this.hentikan(0);
+  },
+  // Dipanggil saat tombol "Buka Undangan" diketuk: gestur ini membuka izin memutar video di iOS
+  buka() {
+    this.terbuka = true;
+    this.daftar.forEach((d) => {
+      if (d.url) this.pancing(d);
+      else d.v.play().then(() => d.v.pause()).catch(() => {});
+    });
+  },
+
+  // Dipanggil dunia.js tiap frame sebelum adegan diterapkan; mengembalikan posisi cerita
+  kendalikan(g0, g) {
+    const D = this.dunia;
+    const m = this.main;
+    if (m) {
+      const { b, v } = m.d;
+      const a = b.mulai + b.durasi, p = b.klip.panjang, z = a + p;
+      // lompatan dari luar (menu, tombol ulang): hentikan klip, ikuti posisi baru
+      if (Math.abs(g0 - m.posisi) > 0.02) { this.hentikan(150); return g; }
+      // tamu menggulir kembali ke atas: hentikan, kembali ke akhir bab sebelumnya
+      if (D.gulirTarget < a - 0.2) { this.hentikan(250); return a - 0.0005; }
+      // video tidak juga tampil (macet): batalkan, lanjutkan dengan peralihan 3D
+      if (!m.tampil && performance.now() - m.tMulai > 1500) { m.d.macet++; this.hentikan(0); return g0; }
+      // tamu terus menggulir melewati ujung klip: percepat sekali (bukan tiap frame)
+      if (!m.cepat && D.gulirTarget > z + 0.35) { m.cepat = true; v.playbackRate = SUSUNAN.klipCepat || 2; }
+      const dur = v.duration || b.klip.detik || 8;
+      if (m.tampil && (v.ended || v.currentTime >= dur - 0.04)) return this.selesai();
+      const k = m.tampil ? clamp(v.currentTime / dur) : 0;
+      m.posisi = a + p * Math.min(k, 0.999);
+      return m.posisi;
+    }
+    // memicu: cerita melintasi awal ruang klip ke arah maju
+    if (g > g0 && !this.putarDiblokir && !kurangiGerak) {
+      for (const d of this.daftar) {
+        const a = d.b.mulai + d.b.durasi;
+        if (g0 < a && g >= a && d.url && d.b._klipSiap && d.macet < 2) return this.mulai(d, a);
+      }
+    }
+    return g;
+  },
+
+  mulai(d, a) {
+    const v = d.v;
+    const m = { d, posisi: a, tMulai: performance.now(), tampil: 0, cepat: false };
+    this.main = m;
+    d.keluar = null;
+    d.b._klipMain = true;
+    v.playbackRate = 1;
+    if (v.currentTime > 0.05) v.currentTime = 0;
+    // video baru ditampilkan setelah frame pertamanya benar-benar muncul (tanpa layar kosong)
+    const tandai = () => { if (this.main === m && !m.tampil) m.tampil = performance.now(); };
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tandai);
+    else v.addEventListener('playing', () => setTimeout(tandai, 40), { once: true });
+    v.play().catch((e) => { this.cekDiblokir(e); if (this.main === m) this.hentikan(0); });
+    return a;
+  },
+
+  selesai() {
+    const m = this.main;
+    const { b } = m.d;
+    const z = b.mulai + b.durasi + b.klip.panjang;
+    this.main = null;
+    b._klipMain = false;
+    m.d.keluar = { t: performance.now(), lama: 120, dari: Math.max(m.d.opasitas, 0) };
+    // posisi halaman tidak boleh tertinggal di belakang ujung klip (agar cerita tidak mundur lagi)
+    if (this.dunia.gulirTarget < z) { window.scrollTo(0, z * gulir.unit); this.dunia.setGulir(z); }
+    return z;
+  },
+
+  hentikan(lama) {
+    const m = this.main;
+    if (!m) return;
+    this.main = null;
+    m.d.b._klipMain = false;
+    m.d.v.pause();
+    m.d.keluar = { t: performance.now(), lama, dari: Math.max(m.d.opasitas, 0) };
+  },
+
+  perbarui(P) {
+    const now = performance.now();
+    let tertutup = false;
+    this.daftar.forEach((d) => {
+      // klip diunduh dua bab sebelum dibutuhkan dan dipasang ke <video> satu bab sebelumnya
+      const jarak = d.b.indeks - P.i;
+      if (jarak >= -1 && jarak <= 2) this.unduh(d);
+      if (jarak >= 0 && jarak <= 1) this.pasangSumber(d);
+      else if (jarak < -1 || jarak > 2) this.lepasSumber(d);
+
+      let o = 0;
+      const m = this.main;
+      if (m && m.d === d) {
+        if (m.tampil) {
+          const dur = d.v.duration || d.b.klip.detik || 8;
+          const masuk = clamp((now - m.tampil) / 280);
+          const keluar = clamp((dur - d.v.currentTime) / (0.35 * d.v.playbackRate));
+          o = Math.min(masuk, keluar);
+          // video menutup layar penuh: adegan 3D di bawahnya tidak perlu dirender
+          if (o >= 0.999) tertutup = true;
+        }
+      } else if (d.keluar) {
+        const u = d.keluar.lama > 0 ? clamp((now - d.keluar.t) / d.keluar.lama) : 1;
+        o = d.keluar.dari * (1 - u);
+        if (u >= 1) {
+          d.keluar = null;
+          d.v.pause();
+          d.v.playbackRate = 1;
+          if (d.v.currentTime > 0.05) d.v.currentTime = 0; // siap diputar lagi dari awal
+        }
+      }
+      o = Math.round(o * 1000) / 1000;
+      if (o !== d.opasitas) {
+        d.opasitas = o;
+        d.v.style.opacity = o;
+        d.v.classList.toggle('is-tampil', o > 0.001);
+      }
+    });
+    this.dunia.tertutupKlip = tertutup;
+  }
 };
 
 /* ===================== 6. MEMBUKA UNDANGAN ===================== */
@@ -271,6 +475,7 @@ function pasangPembuka(dunia) {
   tombol.addEventListener('click', async () => {
     tombol.disabled = true;
     suara.mulai();
+    klip.buka();
     $('#sampul').classList.add('is-terbuka');
     document.body.classList.remove('terkunci');
     gulir.ukur(true);
@@ -545,6 +750,7 @@ async function init() {
   window.__dunia = dunia; // untuk pengujian & debugging
   gulir.pasang(dunia);
   naskah.pasang(dunia);
+  klip.pasang(dunia);
   suara.pasang();
   menu.pasang(dunia);
   pasangPembuka(dunia);
