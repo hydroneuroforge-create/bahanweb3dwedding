@@ -20,8 +20,7 @@ const ASSETS = {
   bridePhoto: 'assets/images/bride.webp',
   // Musik: browser memilih format pertama yang didukung (OGG lebih kecil, MP3 untuk Safari lama)
   music: [
-    { src: 'assets/audio/gamelan-kraton.ogg', type: 'audio/ogg' },
-    { src: 'assets/audio/gamelan-kraton.mp3', type: 'audio/mpeg' }
+    { src: 'assets/audio/lagu-utama.mp3', type: 'audio/mpeg' }
   ]
 };
 
@@ -32,11 +31,12 @@ const ASSETS = {
    - w, h  : ukuran asli rasio foto (dipakai agar grid tidak "loncat" saat memuat)
    - alt   : deskripsi singkat foto (wajib, untuk aksesibilitas) */
 const GALLERY = [
-  { full: 'assets/images/gallery/g01.webp', thumb: 'assets/images/gallery/g01_thumb.webp', w: 1600, h: 893, alt: 'Syaif dan Sasti berbusana pengantin Jawa hitam dan merah di pendopo keraton' },
-  { full: 'assets/images/gallery/g02.webp', thumb: 'assets/images/gallery/g02_thumb.webp', w: 1600, h: 893, alt: 'Syaif dan Sasti bergandengan tangan berbusana beludru biru dan kebaya krem' },
-  { full: 'assets/images/gallery/g03.webp', thumb: 'assets/images/gallery/g03_thumb.webp', w: 1600, h: 893, alt: 'Pendopo joglo dengan lampion menyala di taman keraton saat senja' },
-  { full: 'assets/images/gallery/g04.webp', thumb: 'assets/images/gallery/g04_thumb.webp', w: 1600, h: 893, alt: 'Kompleks istana Jawa berselimut kabut pagi' },
-  { full: 'assets/images/gallery/g05.webp', thumb: 'assets/images/gallery/g05_thumb.webp', w: 1600, h: 893, alt: 'Gapura bentar keraton dengan patung penjaga saat matahari terbenam' }
+  { full: 'assets/images/gallery/g01.webp', thumb: 'assets/images/gallery/g01.webp', w: 1260, h: 1677, alt: 'Syaif duduk mengenakan jas hitam dan Sasti merangkulnya dalam gaun putih' },
+  { full: 'assets/images/gallery/g02.webp', thumb: 'assets/images/gallery/g02.webp', w: 1260, h: 1680, alt: 'Syaif dan Sasti berdiri bersama dalam jas hitam dan gaun putih sambil memegang buket bunga' },
+  { full: 'assets/images/gallery/g03.webp', thumb: 'assets/images/gallery/g03.webp', w: 1260, h: 1677, alt: 'Syaif dan Sasti duduk berdampingan di sofa sambil saling menatap dalam busana pengantin' },
+  { full: 'assets/images/gallery/g04.webp', thumb: 'assets/images/gallery/g04.webp', w: 1024, h: 1536, alt: 'Sasti duduk di kursi kayu dan Syaif berdiri di sampingnya dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g05.webp', thumb: 'assets/images/gallery/g05.webp', w: 1024, h: 1536, alt: 'Sasti menyandarkan kepala di bahu Syaif saat berpose bersama dalam busana adat Jawa' },
+  { full: 'assets/images/gallery/g06.webp', thumb: 'assets/images/gallery/g06.webp', w: 1024, h: 1535, alt: 'Potret Syaif duduk di kursi ukir bersama Sasti yang berdiri di sisinya dalam busana adat Jawa' },
 ];
 
 /* === DATA ACARA === */
